@@ -2,6 +2,7 @@ var express = require('express');
 var store = require('../lib/store');
 var inventory = require('../lib/inventory');
 var pricing = require('../lib/pricing');
+var tax = require('../lib/tax');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
@@ -43,12 +44,13 @@ router.post('/orders', function (req, res) {
     var q = parseInt(body.items[i].qty, 10);
     if (!q || q < 1) q = 1;
 
-    // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
+    // Save the resolved catalog slab for invoice reprints after rate changes.
     items.push({
       id: p.id,
       sku: p.sku,
       name: p.name,
       hsn: p.hsn,
+      gstRate: tax.getRateForItem({ hsn: p.hsn }),
       price: p.price,
       qty: q
     });
